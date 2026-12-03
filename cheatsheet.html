@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EM-4 Feynman cheat sheet — every PYQ concept explained simply (MU IT Sem-IV)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+body{background:#fff}
+.wrap{max-width:900px;margin:0 auto;padding:14px}
+.pv-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
+@media print{
+  @page{size:A4;margin:12mm 10mm 14mm}
+  .pv-top{display:none!important}
+  .wrap{max-width:none;padding:0}
+  body{font-size:11.5px;line-height:1.4;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .katex{font-size:1.05em}
+  .fy-box,.fy-ans,.fy-sol,.fy-angle{font-size:11.5px}
+  .fy-idea{font-size:13px}
+  .fy-q{padding:6px 10px;margin:6px 0}
+  .fy-sol .steps li{margin:2px 0}
+  .card{border:1px solid #ddd!important;box-shadow:none!important;padding:12px 14px;margin-bottom:12px}
+  .fy-band{break-before:page;margin-top:0}
+  .fy-band#fy-m1{break-before:auto}
+  .fy-c{break-before:auto}
+  .fy-qh,.fy-qt,.fy-angle{break-after:avoid}
+  .fy-idea,.fy-box,.fy-ans,.fy-angle,.fy-note,.fy-sol li{break-inside:avoid}
+  .fy-h3{break-after:avoid}
+  .fy-sol{break-inside:auto}
+  .fy-toc{grid-template-columns:repeat(3,1fr)}
+  .fy-grid{grid-template-columns:1fr 1fr}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="pv-top"><a class="btn" href="index.html#cheat">← Back to the simulator</a><a class="btn fill" href="cheatsheet/EM4-Feynman-Cheat-Sheet.pdf" download>⬇ Download the PDF</a><button class="btn" onclick="window.print()">Print</button></div>
+  <div id="sheet"></div>
+</main>
+<script src="assets/pyq-data.js"></script>
+<script src="assets/pyq-m1.js"></script>
+<script src="assets/pyq-m2.js"></script>
+<script src="assets/pyq-m3.js"></script>
+<script src="assets/pyq-m4.js"></script>
+<script src="assets/pyq-m5.js"></script>
+<script src="assets/pyq-m6.js"></script>
+<script src="assets/pyq-ui.js"></script>
+<script src="assets/cheat-m1.js"></script>
+<script src="assets/cheat-m2.js"></script>
+<script src="assets/cheat-m3.js"></script>
+<script src="assets/cheat-m4.js"></script>
+<script src="assets/cheat-m5.js"></script>
+<script src="assets/cheat-m6.js"></script>
+<script src="assets/cheat-solved.js"></script>
+<script src="assets/cheat-ui.js"></script>
+<script>
+document.getElementById('sheet').innerHTML = CHEAT.render({ print: true });
+window.addEventListener('load', function () {
+  renderMathInElement(document.getElementById('sheet'), { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false });
+  document.body.dataset.ready = '1';
+});
+</script>
+<script data-goatcounter="https://re-simulator.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

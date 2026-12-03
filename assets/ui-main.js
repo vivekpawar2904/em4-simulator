@@ -48,9 +48,10 @@ TABS.sheet = function () {
 
 /* mount */
 function mount() {
-  ['guide', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'sheet'].forEach(k => {
+  if (window.CHEAT && CHEAT.render) TABS.cheat = () => CHEAT.render();
+  ['guide', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'cheat', 'sheet'].forEach(k => {
     const el = document.getElementById('tab-' + k);
-    try { let html = TABS[k](); if (window.PYQ && PYQ.inject) { if (PYQ.mods[k]) html = PYQ.inject(k, html); else if (k === 'guide') { const j = html.indexOf('</article>'); html = j < 0 ? PYQ.overview() + html : html.slice(0, j + 10) + PYQ.overview() + html.slice(j + 10); } } el.innerHTML = html; UI.bind(el); } catch (e) { console.error(e); el.innerHTML = '<div class="err">Could not build this tab: ' + UI.esc(e.message) + '</div>'; }
+    try { let html = TABS[k](); if (window.PYQ && PYQ.inject) { if (PYQ.mods[k]) html = PYQ.inject(k, html); else if (k === 'guide') { const j = html.indexOf('</article>'); html = j < 0 ? PYQ.overview() + html : html.slice(0, j + 10) + PYQ.overview() + html.slice(j + 10); } } if (k === 'guide' && window.CHEAT && CHEAT.guideCard) { const j = html.indexOf('</article>'); html = html.slice(0, j + 10) + CHEAT.guideCard() + html.slice(j + 10); } el.innerHTML = html; UI.bind(el); if (k === 'cheat') CHEAT.bind(el); } catch (e) { console.error(e); el.innerHTML = '<div class="err">Could not build this tab: ' + UI.esc(e.message) + '</div>'; }
   });
   const show = id => {
     if (!document.getElementById('tab-' + id)) id = 'guide';

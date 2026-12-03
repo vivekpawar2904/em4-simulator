@@ -176,3 +176,42 @@ table.pyqt td a{text-decoration:none}
 .prac.pyq .row{margin-top:6px;flex-wrap:wrap;gap:6px}
 @media (max-width:600px){.prac.pyq .qt .katex-display,.prac.pyq .qt{font-size:14px}.prac.pyq .btn{margin-bottom:4px}}
 @media (max-width:600px){table.pyqt{font-size:12.5px}table.pyqt th,table.pyqt td{padding:5px 4px}table.pyqt td .chip.chip{font-size:10.5px;padding:1px 5px;display:inline-block;line-height:1.25;text-align:center;white-space:normal}}
+/* ---- Feynman cheat sheet ---- */
+.fy{--mc:#7a3fd1;--mcl:#f3edfc}
+.fy-m1{--mc:#7a3fd1;--mcl:#f3edfc}.fy-m2{--mc:#2457d6;--mcl:#e8eefc}.fy-m3{--mc:#0f8a8a;--mcl:#e3f6f5}.fy-m4{--mc:#c25e00;--mcl:#fff1e3}.fy-m5{--mc:#12915b;--mcl:#e5f6ee}.fy-m6{--mc:#c2335f;--mcl:#fdebf1}
+.fy-hero{border-top:6px solid #7a3fd1;background:linear-gradient(180deg,#faf7ff,#fff 160px)}
+.fy-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.fy-steps div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;font-weight:600;font-size:14px;text-align:center}
+.fy-steps b{display:block;margin:0 auto 4px;width:28px;height:28px;line-height:28px;border-radius:50%;background:#7a3fd1;color:#fff}
+.fy-toc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.fy-tocm{border-left:5px solid var(--mc);background:var(--mcl);border-radius:10px;padding:8px 10px;font-size:14px}
+.fy-tocm b{display:block;color:var(--mc);margin-bottom:4px}.fy-tocm a{display:block;text-decoration:none;padding:2px 0}
+.fy-band{background:var(--mc);color:#fff;border-radius:14px;padding:12px 16px;margin:26px 0 14px;font-size:20px;font-weight:700;scroll-margin-top:150px}
+.fy-band span{display:inline-block;background:rgba(255,255,255,.22);border-radius:999px;padding:2px 10px;font-size:12px;margin-right:8px;vertical-align:middle;letter-spacing:.5px;text-transform:uppercase}
+.fy-band small{float:right;font-size:13px;font-weight:600;opacity:.9;margin-top:5px}
+.fy-c{border-top:5px solid var(--mc)}.fy-c h2 .num{background:var(--mc)}
+.fy-meta{margin:-4px 0 8px}.fy-meta .chip{background:#eef1f7;color:#334}
+.fy-k{display:block;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--mc);margin-bottom:4px}
+.fy-idea{background:var(--mcl);border:2px solid var(--mc);border-radius:12px;padding:10px 14px;font-size:16px;font-weight:600;margin:8px 0}
+.fy-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.fy-box{border-radius:12px;padding:10px 13px;font-size:14.5px;border:1px solid var(--line);background:#fff;overflow-x:auto}
+.fy-feyn{background:#f2f7ff;border-color:#cfe0ff}.fy-feyn .fy-k{color:#2457d6}
+.fy-ex{background:#fff8ec;border-color:#f6dfb4}.fy-ex .fy-k{color:#a35d00}
+.fy-rec{background:#effaf4;border-color:#c5ead6}.fy-rec .fy-k{color:#12915b}.fy-rec ol{margin:4px 0 0 18px;padding:0}.fy-rec li{margin:3px 0}
+.fy-trap{background:#fff0f0;border-color:#f5cccc}.fy-trap .fy-k{color:#c02626}
+.fy-ind{margin-top:6px}
+.fy-h3{margin:18px 0 6px;font-size:16px;color:var(--mc)}
+.fy-q{background:#fff;border-left:4px solid var(--mc);scroll-margin-top:150px}
+.fy-qh .chip.pap{background:var(--mc);color:#fff}
+.fy-qt{margin:6px 0;overflow-x:auto}
+.fy-angle{background:#f6f7fb;border-radius:8px;padding:6px 10px;font-size:14px;margin:6px 0}
+.fy-note{background:#fff6e0;border:1px solid #f0d48a;border-radius:8px;padding:6px 10px;font-size:13.5px;margin:6px 0}
+.fy-ans{border:2.5px solid var(--mc);border-radius:10px;padding:7px 12px 9px;margin:8px 0 6px;background:var(--mcl);overflow-x:auto;font-size:14.5px}
+.fy-ans-l{display:table;margin:0 0 5px;background:var(--mc);color:#fff;font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;border-radius:999px;padding:1px 9px}
+.fy-pre{overflow-x:auto;font-size:13px;margin-top:6px}.fy-pre .box{margin:6px 0}
+.fy-sol{margin:6px 0;font-size:14px;overflow-x:auto}.fy-sol summary{cursor:pointer;font-weight:600;color:var(--mc)}
+.fy-sol .steps{margin:6px 0 6px 18px;padding:0}.fy-sol .steps li{margin:4px 0}
+.fy-part{font-weight:700;margin-top:8px;color:var(--mc)}
+.fy-same{margin:4px 0}
+.fy-guide{border-left:6px solid #7a3fd1;background:#faf7ff}
+@media (max-width:760px){.fy-grid{grid-template-columns:1fr}.fy-toc{grid-template-columns:1fr}.fy-steps{grid-template-columns:1fr 1fr}.fy-band{font-size:17px}.fy-band small{float:none;display:block;margin-top:2px}.fy-idea{font-size:15px}}

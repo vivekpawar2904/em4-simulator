@@ -55,7 +55,7 @@ UI.bind = function (root) {
   root.querySelectorAll('[data-go]').forEach(gb => gb.addEventListener('click', () => { const c = document.getElementById(gb.dataset.go); if (!c) return; const t = c.closest('.tab'); if (t && !t.classList.contains('active')) { const b = document.querySelector('.tab-btn[data-tab="' + t.id.replace('tab-', '') + '"]'); if (b) b.click(); } c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
   root.querySelectorAll('.prac').forEach(p => {
     const sb = p.querySelector('[data-show]'); if (sb) sb.addEventListener('click', () => { p.classList.toggle('open'); sb.textContent = p.classList.contains('open') ? 'Hide answer' : 'Show answer'; });
-    p.querySelectorAll('[data-load]').forEach(lb => lb.addEventListener('click', () => { const d = JSON.parse(lb.dataset.load); UI.setValues(d.id, d.v); UI.runCalc(d.id); document.getElementById(d.id).scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+    p.querySelectorAll('[data-load]').forEach(lb => lb.addEventListener('click', () => { const d = JSON.parse(lb.dataset.load); UI.setValues(d.id, d.v); UI.runCalc(d.id); const c = document.getElementById(d.id), t = c.closest('.tab'); if (t && !t.classList.contains('active')) { const b = document.querySelector('.tab-btn[data-tab="' + t.id.replace('tab-', '') + '"]'); if (b) b.click(); } c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
   });
 };
 /* toggle visibility of fields with data-show="name=value|value2" */
