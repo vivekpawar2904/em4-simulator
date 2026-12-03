@@ -132,6 +132,66 @@ function texify(s) { return String(s).replace(/\*/g, ' ').replace(/pi/g, '\\pi '
 m2.texify = texify;
 
 /* Laurent series of (p z + q)/((z-a)(z-b)) about z = 0 */
+/* general Laurent / Taylor: f(z) = N(z) / prod(z - a_i), distinct simple real/rational poles, about centre c.
+   numDesc: numerator coefficients (highest power first); poles: list; returns regions in powers of w = z - c */
+m2.laurentGen = function (numDesc, poles0, centre, terms = 4) {
+  const P = E.P;
+  const N = P.trim(numDesc.map(q).reverse()); const poles = poles0.map(q); const c = q(centre || 0);
+  if (!poles.length) throw new Error('enter at least one pole');
+  for (let i = 0; i < poles.length; i++) for (let j = i + 1; j < poles.length; j++) if (poles[i].eq(poles[j])) throw new Error('poles must be distinct (simple poles only)');
+  let D = [q(1)]; poles.forEach(a => { const nd = D.map(() => q(0)).concat([q(0)]); D.forEach((d, k) => { nd[k + 1] = nd[k + 1].add(d); nd[k] = nd[k].sub(d.mul(a)); }); D = nd; });
+  const dm = P.divmod(N, D); const quo = P.trim(dm.q), R = dm.r;
+  const hasPoly = !(quo.length === 1 && quo[0].isZero());
+  const A = poles.map((a, i) => { let den = q(1); poles.forEach((b, j) => { if (j !== i) den = den.mul(a.sub(b)); }); return P.eval(R, a).div(den); });
+  // polynomial part re-expanded in w = z - c (Taylor shift)
+  let shift = {}; if (hasPoly) { let cur = quo.slice(); for (let k = 0; cur.length && !(cur.length === 1 && cur[0].isZero()); k++) { const v = P.eval(cur, c); if (!v.isZero()) shift[k] = v; const d = P.divmod(cur.map((x, i) => i === 0 ? x.sub(v) : x), [c.neg(), q(1)]).q; cur = P.trim(d); if (cur.length === 1 && cur[0].isZero()) break; if (k > 20) break; } }
+  const W = c.isZero() ? 'z' : '(z ' + (c.sign() < 0 ? '+ ' + c.abs().tex() : '- ' + c.tex()) + ')';
+  const Wb = c.isZero() ? 'z' : 'z ' + (c.sign() < 0 ? '+ ' + c.abs().tex() : '- ' + c.tex());
+  const zf = a => a.isZero() ? 'z' : 'z ' + (a.sign() < 0 ? '+ ' + a.abs().tex() : '- ' + a.tex());
+  const steps = [];
+  const fTex = '\\dfrac{' + P.tex(N, 'z') + '}{' + poles.map(a => '(' + zf(a) + ')').join('') + '}';
+  steps.push('Partial fractions: \\(f(z) = ' + fTex + ' = ' + (hasPoly ? P.tex(quo, 'z') + ' + ' : '') + poles.map((a, i) => '\\dfrac{' + A[i].tex() + '}{' + zf(a) + '}').join(' + ').replace(/\+ \\dfrac\{-/g, '- \\dfrac{') + '\\)  (cover-up rule: \\(A_i = \\) numerator ÷ other factors, at \\(z = a_i\\)).');
+  const d = poles.map(a => a.sub(c));
+  if (!c.isZero()) steps.push('Expand about \\(z = ' + c.tex() + '\\): put \\(w = ' + Wb + '\\), so \\(z - a = w - (a - ' + (c.sign() < 0 ? '(' + c.tex() + ')' : c.tex()) + ')\\). Distances of the poles from the centre: ' + poles.map((a, i) => '\\(|' + a.tex() + ' - ' + (c.sign() < 0 ? '(' + c.tex() + ')' : c.tex()) + '| = ' + d[i].abs().tex() + '\\)').join(', ') + '.');
+  const radii = []; d.forEach(x => { const r = x.abs(); if (!r.isZero() && !radii.some(y => y.eq(r))) radii.push(r); }); radii.sort((u, v) => u.cmp(v));
+  const zeroPole = d.some(x => x.isZero());
+  const bounds = [q(0)].concat(radii); // regions: (bounds[i], bounds[i+1]) and (last, inf)
+  const regions = [];
+  const mon = k => k === 0 ? '' : k === 1 ? W : k > 0 ? W + '^{' + k + '}' : '\\frac{1}{' + W + (k === -1 ? '' : '^{' + (-k) + '}') + '}';
+  const show = o => { const ks = Object.keys(o).map(Number).filter(k => !o[k].isZero()).sort((u, v) => v - u); return E.linTex(ks.map(k => [o[k], mon(k)])).replace(/(\d+)\\frac\{1\}\{/g, '\\frac{$1}{') + ' + \\cdots'; };
+  for (let i = 0; i < bounds.length; i++) {
+    const lo = bounds[i], hi = i + 1 < bounds.length ? bounds[i + 1] : null;
+    if (lo.isZero() && hi === null) continue;
+    const ser = {}; const add = (k, v) => { ser[k] = (ser[k] || q(0)).add(v); };
+    Object.keys(shift).forEach(k => add(+k, shift[k]));
+    const gens = []; let neg = false;
+    poles.forEach((a, j) => {
+      const dj = d[j], Aj = A[j]; if (Aj.isZero()) return;
+      if (dj.isZero()) { add(-1, Aj); neg = true; gens.push('\\dfrac{' + Aj.tex() + '}{' + W + '}'); return; }
+      if (hi !== null && dj.abs().cmp(hi) >= 0) { // |w| < |d|: 1/(w-d) = -(1/d) sum (w/d)^n
+        for (let n = 0; n < terms; n++) add(n, Aj.neg().div(dj.pow(n + 1)));
+        gens.push('-\\dfrac{' + Aj.tex() + '}{' + dj.tex() + '}\\sum_{n\\ge0}\\left(\\dfrac{' + (c.isZero() ? 'z' : Wb) + '}{' + dj.tex() + '}\\right)^{n}');
+      } else { // |w| > |d|: 1/(w-d) = (1/w) sum (d/w)^n
+        for (let n = 0; n < terms; n++) add(-(n + 1), Aj.mul(dj.pow(n))); neg = true;
+        gens.push('\\dfrac{' + Aj.tex() + '}{' + W + '}\\sum_{n\\ge0}\\left(\\dfrac{' + dj.tex() + '}{' + (c.isZero() ? 'z' : Wb) + '}\\right)^{n}');
+      }
+    });
+    const v = c.isZero() ? '|z|' : '|' + Wb + '|';
+    const name = hi === null ? v + ' > ' + lo.tex() : lo.isZero() ? (zeroPole ? '0 < ' : '') + v + ' < ' + hi.tex() : lo.tex() + ' < ' + v + ' < ' + hi.tex();
+    // numeric check: compare long series with f at a test point in the region
+    const rt = hi === null ? Math.max(2 * lo.num(), lo.num() + 1) : lo.isZero() ? hi.num() / 2 : Math.sqrt(lo.num() * hi.num());
+    const wt = new C(rt * Math.cos(0.9), rt * Math.sin(0.9)), zt = wt.add(new C(c.num(), 0));
+    let fz = new C(0, 0); { let nz = new C(0, 0); for (let k = N.length - 1; k >= 0; k--) nz = nz.mul(zt).add(new C(N[k].num(), 0)); let dz = new C(1, 0); poles.forEach(a => { dz = dz.mul(zt.sub(new C(a.num(), 0))); }); fz = nz.div(dz); }
+    let S = new C(0, 0); Object.keys(shift).forEach(k => { S = S.add(wt.pow(+k).scale(shift[k].num())); });
+    poles.forEach((a, j) => { const dj = d[j].num(), Aj = A[j].num(); if (dj === 0) { S = S.add(wt.pow(-1).scale(Aj)); return; }
+      for (let n = 0; n < 400; n++) { const t = (hi !== null && Math.abs(dj) >= hi.num()) ? wt.pow(n).scale(-Aj / Math.pow(dj, n + 1)) : wt.pow(-(n + 1)).scale(Aj * Math.pow(dj, n)); if (!isFinite(t.re)) break; S = S.add(t); } });
+    const ok = S.sub(fz).abs() < 1e-6 * Math.max(1, fz.abs());
+    regions.push({ name, ser, kind: neg ? 'Laurent series' : 'Taylor series', ok, text: '\\(f(z) = ' + (Object.keys(shift).length ? show(shift).replace(' + \\cdots', '') + ' + ' : '') + gens.join(' + ').replace(/\+ -/g, '- ') + '\\)<br>\\(\\phantom{f(z)} = ' + show(ser) + '\\)<br><span class="check">Check: series summed at a point of this region matches f(z) ' + (ok ? '✔' : '✘') + '</span>' });
+  }
+  steps.push('Use \\(\\dfrac{1}{1-t} = 1 + t + t^2 + \\cdots\\) for \\(|t|<1\\): if \\(|w| < |d|\\) write \\(\\dfrac{1}{w-d} = -\\dfrac{1}{d}\\cdot\\dfrac{1}{1 - w/d}\\); if \\(|w| > |d|\\) write \\(\\dfrac{1}{w-d} = \\dfrac{1}{w}\\cdot\\dfrac{1}{1 - d/w}\\). The circles through the poles split the plane into ' + regions.length + ' region' + (regions.length > 1 ? 's' : '') + '.');
+  return { A, poles, c, quo: hasPoly ? quo : null, regions, steps, fTex };
+};
+
 m2.laurent = function (pp, qq, aa, bb, terms = 4) {
   const p = q(pp), qv = q(qq), a = q(aa), b = q(bb);
   if (a.eq(b)) throw new Error('a and b must be different');

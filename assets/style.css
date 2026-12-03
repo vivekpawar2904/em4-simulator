@@ -161,3 +161,18 @@ table.simplex tr.dj td.key{background:#ffe6a8}
 .cols2>*{break-inside:avoid}
 @media print{.top,.subnav,form.calc,.btn{display:none!important}.tab{display:block!important}.card{box-shadow:none;border:1px solid #ccc}}
 @media(max-width:860px){.subnav{position:static;flex-wrap:nowrap;overflow-x:auto}.subnav a{white-space:nowrap}}
+
+/* PYQ map + explained-simply cards */
+.chip.rep{background:#ffe0c2;color:#8a3b00}
+.chip.pr-pred{background:#fde3e3;color:#8f2020}.chip.pr-demo{background:#fff0d6;color:#8a5200}.chip.pr-lec{background:#dff5ea;color:#0b6b43}.chip.pr-mse{background:#e9e0fb;color:#4c2a9a}.chip.pr-none{background:#eef0f4;color:#555}
+table.pyqt td.c{text-align:center}table.pyqt tr.tot td{background:#f6f7fb}
+table.pyqt td a{text-decoration:none}
+.rl .ind{margin-top:6px;font-size:13.5px}
+.rl details.pyqd{margin-top:6px}
+.rl details.pyqd>summary{cursor:pointer;font-weight:600;padding:6px 0}
+.prac.pyq .qt{font-weight:400;margin-top:4px;overflow-x:auto}
+.prac.pyq .mk{font-weight:400;color:#555;font-size:13px}
+.prac.pyq .mini{margin-top:4px}
+.prac.pyq .row{margin-top:6px;flex-wrap:wrap;gap:6px}
+@media (max-width:600px){.prac.pyq .qt .katex-display,.prac.pyq .qt{font-size:14px}.prac.pyq .btn{margin-bottom:4px}}
+@media (max-width:600px){table.pyqt{font-size:12.5px}table.pyqt th,table.pyqt td{padding:5px 4px}table.pyqt td .chip.chip{font-size:10.5px;padding:1px 5px;display:inline-block;line-height:1.25;text-align:center;white-space:normal}}

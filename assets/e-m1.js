@@ -167,6 +167,21 @@ m1.reduce = function (A, desc) {
 };
 
 /* eigenvalues of related matrices */
+/* parse "4A^-1 + A^3 + I", "A^3 - 3A^2 + A", "2A^(-2)" -> [[Q coef, int power]] */
+m1.parseMatExpr = function (src) {
+  const s = String(src).replace(/\s+/g, '').replace(/\*\*/g, '^').replace(/[⁻]¹/g, '^-1').replace(/²/g, '^2').replace(/³/g, '^3');
+  const parts = s.replace(/-/g, '+-').replace(/\^\+-/g, '^-').replace(/\(\+-/g, '(-').split('+').filter(Boolean);
+  if (!parts.length) throw new Error('empty expression');
+  const map = new Map();
+  parts.forEach(t => {
+    let m = t.match(/^(-?[\d./]*)\*?(A(?:\^\(?(-?\d+)\)?)?|I)?$/);
+    if (!m || (!m[2] && !m[1])) throw new Error('cannot read term "' + t + '" — use forms like 4A^-1, A^3, 2I, 5');
+    let cs = m[1]; if (cs === '' ) cs = '1'; if (cs === '-') cs = '-1';
+    const c = Q.parse(cs); const k = !m[2] || m[2] === 'I' ? 0 : m[3] !== undefined ? parseInt(m[3], 10) : 1;
+    map.set(k, (map.get(k) || q(0)).add(c));
+  });
+  return [...map.entries()].sort((a, b) => b[0] - a[0]).map(([k, c]) => [c, k]);
+};
 m1.related = function (A, desc) {
   const e = m1.eigen(A), det = M.det(A); const out = [];
   const lams = e.roots;
@@ -178,7 +193,12 @@ m1.related = function (A, desc) {
   out.push(['\\(A^2\\)', ev.map(l => l.mul(l))]); out.push(['\\(A^3\\)', ev.map(l => l.pow(3))]);
   out.push(['\\(A^T\\) (same as A)', ev]);
   let poly = null;
-  if (desc && desc.length) { poly = desc.slice().reverse().map(q); out.push(['\\(p(A) = ' + P.tex(poly, 'A') + '\\)', ev.map(l => P.eval(poly, l))]); }
+  if (typeof desc === 'string') { // expression with possibly negative powers, e.g. "4A^-1 + A^3 + I"
+    const terms = m1.parseMatExpr(desc);
+    if (terms.some(t => t[1] < 0) && det.isZero()) throw new Error('|A| = 0, so A⁻¹ does not exist');
+    const tex = E.linTex(terms.map(([c, k]) => [c, k === 0 ? 'I' : k === 1 ? 'A' : 'A^{' + k + '}']));
+    out.push(['\\(' + tex + '\\)', ev.map(l => terms.reduce((s, [c, k]) => s.add(c.mul(l.pow(k))), q(0)))]);
+  } else if (desc && desc.length) { poly = desc.slice().reverse().map(q); out.push(['\\(p(A) = ' + P.tex(poly, 'A') + '\\)', ev.map(l => P.eval(poly, l))]); }
   return { e, rows: out, det };
 };
 

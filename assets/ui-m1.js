@@ -49,11 +49,11 @@ TABS.m1 = function () {
   });
   h += UI.calc({
     id: 'm1-rel', num: '1.3', title: 'Eigenvalues of A⁻¹, A², A³, adj A and of a polynomial p(A)', chip: 'Q1 favourite (5 marks)',
-    intro: 'Uses the properties — no need to find the new matrix. Polynomial optional (coefficients highest power first).',
-    fields: UI.field('Matrix A', 'A', '-1 2 3\n0 3 5\n0 0 -2', { type: 'textarea' }) + UI.field('p(A) coefficients (optional)', 'p', '1 5 8', { hint: 'A² + 5A + 8I → 1 5 8' }),
-    examples: [{ label: 'May 2024: A²+5A+8I', v: { A: '-1 2 3\n0 3 5\n0 0 -2', p: '1 5 8' } }, { label: 'May 2022 MCQ: adj A', v: { A: '2 0 -1\n0 2 0\n-1 0 2', p: '' } }],
+    intro: 'Uses the properties — no need to find the new matrix. The expression may include A⁻¹ (write A^-1).',
+    fields: UI.field('Matrix A', 'A', '-1 2 3\n0 3 5\n0 0 -2', { type: 'textarea' }) + UI.field('p(A) (optional)', 'p', 'A^3 + 5A + 8I', { hint: 'type it like A^3 + 5A + 8I or 4A^-1 + A^3 + I, or as coefficients 1 0 5 8' }),
+    examples: [{ label: 'May 2024: A³+5A+8I', v: { A: '-1 2 3\n0 3 5\n0 0 -2', p: 'A^3 + 5A + 8I' } }, { label: 'May 2022 MCQ: adj A', v: { A: '2 0 -1\n0 2 0\n-1 0 2', p: '' } }],
     solve(f) {
-      const A = M.parse(f.A.value), ps = f.p.value.trim(), r = E.m1.related(A, ps ? ps.split(/[\s,]+/) : null);
+      const A = M.parse(f.A.value), ps = f.p.value.trim(), r = E.m1.related(A, ps ? (/[AI]/i.test(ps) ? ps.toUpperCase() : ps.split(/[\s,]+/)) : null);
       if (!r.rows) throw new Error('eigenvalues are not rational — properties table skipped');
       const tbl = '<div class="tblwrap"><table><tr><th>Matrix</th><th>Eigenvalues</th></tr>' + r.rows.map(([n, v]) => '<tr><td>' + n + '</td><td>\\(' + v.map(x => x.tex()).join(',\\; ') + '\\)</td></tr>').join('') + '</table></div>';
       return { answer: 'Eigenvalues of A: \\(' + r.rows[0][1].map(x => x.tex()).join(', ') + '\\)', pre: tbl, steps: r.e.cp.steps.concat(['If \\(AX = \\lambda X\\) then \\(A^kX = \\lambda^kX\\), \\(A^{-1}X = \\tfrac{1}{\\lambda}X\\) and \\(p(A)X = p(\\lambda)X\\); adj \\(A = |A|A^{-1}\\) so its eigenvalues are \\(|A|/\\lambda\\).']) };
@@ -66,11 +66,11 @@ TABS.m1 = function () {
     solve(f) { const A = M.parse(f.A.value); const r = E.m1.func2(A, f.fn.value, parseInt(f.n.value, 10) || 2); return { answer: 'f(A) = \\(\\alpha_1A + \\alpha_0I\\) with \\(\\alpha_1 = ' + E.fmt(r.a1, 6) + ',\\ \\alpha_0 = ' + E.fmt(r.a0, 6) + '\\)', steps: r.steps }; }
   });
   h += UI.practice('M1', [
-    { q: T`Find the eigenvalues and eigenvectors of \(A = \begin{bmatrix}-2&2&-3\\2&1&-6\\-1&-2&0\end{bmatrix}\).`, src: 'Dec 2024 Q2a', a: T`\(\lambda = 5, -3, -3\). For \(\lambda = 5\): \(X = (1, 2, -1)^T\). For \(\lambda = -3\): two independent vectors \((2,-1,0)^T, (3,0,1)^T\) — so this matrix is diagonalisable even with a repeated root.`, load: { id: 'm1-eig', v: { A: '-2 2 -3\n2 1 -6\n-1 -2 0' } } },
+    { q: T`Find the eigenvalues and eigenvectors of \(A = \begin{bmatrix}-2&2&-3\\2&1&-6\\-1&-2&0\end{bmatrix}\).`, src: 'May 2022 Q2A, Dec 2024 Q2a, Dec 2025 Q2a', a: T`\(\lambda = 5, -3, -3\). For \(\lambda = 5\): \(X = (1, 2, -1)^T\). For \(\lambda = -3\): two independent vectors \((2,-1,0)^T, (3,0,1)^T\) — so this matrix is diagonalisable even with a repeated root.`, load: { id: 'm1-eig', v: { A: '-2 2 -3\n2 1 -6\n-1 -2 0' } } },
     { q: T`Show that \(A = \begin{bmatrix}-9&4&4\\-8&3&4\\-16&8&7\end{bmatrix}\) is diagonalisable; find M and D.`, src: 'May 2023, May 2024, May 2025', a: T`\(\lambda = -1, -1, 3\); for \(\lambda=-1\) rank of \(A+I\) is 1 so GM = 2 = AM → diagonalisable. \(M = \begin{bmatrix}1&1&1\\2&0&1\\0&2&2\end{bmatrix}\), \(D = \text{diag}(-1,-1,3)\).`, load: { id: 'm1-eig', v: { A: '-9 4 4\n-8 3 4\n-16 8 7' } } },
-    { q: T`If \(A = \begin{bmatrix}-1&2&3\\0&3&5\\0&0&-2\end{bmatrix}\), find the eigenvalues of \(A^2 + 5A + 8I\).`, src: 'May 2024 Q1a', a: T`Triangular → \(\lambda = -1, 3, -2\). \(p(\lambda) = \lambda^2 + 5\lambda + 8\): \(p(-1) = 4,\ p(3) = 32,\ p(-2) = 2\).`, load: { id: 'm1-rel', v: { A: '-1 2 3\n0 3 5\n0 0 -2', p: '1 5 8' } } },
+    { q: T`If \(A = \begin{bmatrix}-1&2&3\\0&3&5\\0&0&-2\end{bmatrix}\), find the eigenvalues of \(A^3 + 5A + 8I\).`, src: 'May 2024 Q1a', a: T`Triangular → \(\lambda = -1, 3, -2\). \(p(\lambda) = \lambda^3 + 5\lambda + 8\): \(p(-1) = 2,\ p(3) = 50,\ p(-2) = -10\).`, load: { id: 'm1-rel', v: { A: '-1 2 3\n0 3 5\n0 0 -2', p: 'A^3 + 5A + 8I' } } },
     { q: T`Verify Cayley–Hamilton for \(A = \begin{bmatrix}3&10&5\\-2&-3&-4\\3&5&7\end{bmatrix}\) and find \(A^6 - 6A^5 + 9A^4 + 4A^3 - 12A^2 + 2A - I\).`, src: 'May 2025 Q4a', a: T`Char. eq. \(\lambda^3 - 7\lambda^2 + 16\lambda - 12 = 0\) (\(\lambda = 2, 2, 3\)). The polynomial leaves remainder \(2\lambda - 1\), so the answer is \(2A - I = \begin{bmatrix}5&20&10\\-4&-7&-8\\6&10&13\end{bmatrix}\).`, load: { id: 'm1-ch', v: { A: '3 10 5\n-2 -3 -4\n3 5 7', p: '1 -6 9 4 -12 2 -1' } } },
-    { q: T`Is \(A = \begin{bmatrix}4&6&6\\1&3&2\\-1&-5&-2\end{bmatrix}\) diagonalisable?`, src: 'Dec 2022 Q5b', a: T`\(\lambda = 1, 2, 2\). \(\lambda = 1\): \(X = (4, 1, -3)^T\). \(\lambda = 2\): rank\((A - 2I) = 2\), so only one eigenvector \((3, 1, -2)^T\). GM = 1 &lt; AM = 2 → <b>not diagonalisable</b>.`, load: { id: 'm1-eig', v: { A: '4 6 6\n1 3 2\n-1 -5 -2' } } }
+    { q: T`Is \(A = \begin{bmatrix}4&6&6\\1&3&2\\-1&-5&-2\end{bmatrix}\) diagonalisable?`, src: 'Dec 2022 Q5b, Dec 2023 Q6a', a: T`\(\lambda = 1, 2, 2\). \(\lambda = 1\): \(X = (4, 1, -3)^T\). \(\lambda = 2\): rank\((A - 2I) = 2\), so only one eigenvector \((3, 1, -2)^T\). GM = 1 &lt; AM = 2 → <b>not diagonalisable</b>.`, load: { id: 'm1-eig', v: { A: '4 6 6\n1 3 2\n-1 -5 -2' } } }
   ]);
   return h;
 };

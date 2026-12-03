@@ -4,7 +4,7 @@
 const T = UI.T, E = EM4;
 const zt = c => c.sign() < 0 ? 'z + ' + c.abs().tex() : 'z - ' + c.tex();
 TABS.m2 = function () {
-  let h = UI.subnav([['c20', '2.0 Concepts'], ['m2-line', '2.1 Line integral'], ['m2-res', '2.2 Residues / Cauchy formula'], ['m2-lau', '2.3 Taylor & Laurent'], ['M2prac', 'Practice']]);
+  let h = UI.subnav([['c20', '2.0 Concepts'], ['m2-line', '2.1 Line integral'], ['m2-res', '2.2 Residues / Cauchy formula'], ['m2-lau', '2.3 Taylor & Laurent'], ['m2-lau2', '2.4 Laurent (any centre)'], ['M2prac', 'Practice']]);
   h += UI.concept('2.0', 'Complex integration in plain words <span class="chip lec">Module 2 · 7 hrs (highest weight) · CO2</span>', T`
 <div class="grid2"><div>
 <div class="box feyn"><b>Line integral</b> = walk along a path C in the z-plane and keep adding \(f(z)\,dz\). Write \(z = x + iy\), \(dz = dx + i\,dy\), express x and y using one parameter (t, or x itself) and integrate like ordinary calculus.</div>
@@ -69,14 +69,25 @@ TABS.m2 = function () {
       return { answer: '\\(f(z) = \\dfrac{' + r.A.tex() + '}{' + zt(r.lo) + '} + \\dfrac{' + r.B.tex() + '}{' + zt(r.hi) + '}\\) — expansions below', pre, steps: r.steps };
     }
   });
+  h += UI.calc({
+    id: 'm2-lau2', num: '2.4', title: 'Laurent series of N(z) / ((z − a₁)(z − a₂)…) about any point', chip: '8 marks (3 poles, or "about z = −1")',
+    intro: 'For 3 simple poles or a centre other than 0. Numerator coefficients from the highest power (7z − 2 → <code>7 -2</code>; z → <code>1 0</code>). Poles: distinct numbers, comma separated (z(z−2)(z+1) → <code>0, 2, -1</code>).',
+    fields: UI.field('Numerator coefficients', 'num', '7 -2') + UI.field('Poles', 'poles', '0, 2, -1') + UI.field('Expand about z =', 'c', '-1') + UI.field('terms per series', 'n', '4'),
+    examples: [{ label: '(7z−2)/(z(z−2)(z+1)) about −1 (Dec 2025)', v: { num: '7 -2', poles: '0, 2, -1', c: '-1' } }, { label: 'z/((z−1)(z−2)) about −2 (May 2025)', v: { num: '1 0', poles: '1, 2', c: '-2' } }, { label: '(4z+3)/(z(z−3)(z+2)) (May 2024)', v: { num: '4 3', poles: '3, 0, -2', c: '0' } }],
+    solve(f) {
+      const r = E.m2.laurentGen(f.num.value.trim().split(/[\s,]+/), f.poles.value.split(/[,;]+/).map(x => x.trim()).filter(Boolean), f.c.value.trim() || '0', Math.min(8, Math.max(2, parseInt(f.n.value, 10) || 4)));
+      const pre = r.regions.map(g => '<div class="box formula"><b>Region \\(' + g.name + '\\)</b> — ' + g.kind + '<br>' + g.text + '</div>').join('');
+      return { answer: '\\(f(z) = ' + r.fTex + '\\) has ' + r.regions.length + ' expansion' + (r.regions.length > 1 ? 's' : '') + ' about \\(z = ' + r.c.tex() + '\\): ' + r.regions.map(g => '\\(' + g.name + '\\)').join(', '), pre, steps: r.steps };
+    }
+  });
   h += UI.practice('M2', [
     { q: T`Evaluate \(\int_0^{1+i}(x^2 + iy)\,dz\) along (i) \(y = x\), (ii) \(y = x^2\).`, src: 'Dec 2022 Q1b type', a: T`Both paths give \(-\tfrac16 + \tfrac56 i\). (Here the two answers happen to be equal even though \(x^2+iy\) is not analytic — always compute both.)`, load: { id: 'm2-line', v: { f: 'x^2+i*y', path: 'yx', gx: 'x^2', x1: '0', x2: '1' } } },
     { q: T`Evaluate \(\int_C |z|\,dz\) where C is the left half of the unit circle from \(-i\) to \(i\).`, src: 'May 2023 Q1b', a: T`On \(|z| = 1\), \(|z| = 1\), so the integral is \(\int dz = i - (-i) = 2i\).`, load: { id: 'm2-line', v: { f: 'abs(z)', path: 'arc', c: '0', r: '1', t1: '3*pi/2', t2: 'pi/2' } } },
     { q: T`Evaluate \(\int f(z)\,dz\), \(f = x^2 - 2iy\), along \(y = 2x^2\) from \(z = 0\) to \(z = 3 + 18i\).`, src: 'May 2025 Q1b', a: T`\(x = t, y = 2t^2, dz = (1 + 4it)dt\): \(\int_0^3 (t^2 - 4it^2)(1 + 4it)\,dt = \int_0^3 (t^2 + 16t^3)\,dt + i\int_0^3(4t^3 - 4t^2)\,dt = 333 + 45i\).`, load: { id: 'm2-line', v: { f: 'x^2-2*i*y', path: 'yx', gx: '2*x^2', x1: '0', x2: '3' } } },
     { q: T`Integrate \(f(z) = x^2 + ixy\) from A(1, 1) to B(2, 4) along \(y = x^2\).`, src: 'Dec 2024 Q1b', a: T`\(x = t, y = t^2, dz = (1 + 2it)dt\): \(\int_1^2 (t^2 + it^3)(1 + 2it)\,dt = \int_1^2 (t^2 - 2t^4)dt + i\int_1^2 3t^3 dt = -\tfrac{151}{15} + \tfrac{45}{4}i\).`, load: { id: 'm2-line', v: { f: 'x^2+i*x*y', path: 'yx', gx: 'x^2', x1: '1', x2: '2' } } },
-    { q: T`Evaluate \(\oint_C \dfrac{\sin\pi z^2 + \cos\pi z^2}{(z-1)(z-2)}dz\), C: \(|z| = 3\).`, src: 'MU favourite', a: T`Both poles inside. Res at 1 = \(\dfrac{\sin\pi + \cos\pi}{1-2} = 1\); at 2 = \(\dfrac{\sin 4\pi + \cos 4\pi}{1} = 1\). Integral \(= 2\pi i(2) = 4\pi i\).`, load: { id: 'm2-res', v: { num: 'sin(pi*z^2)+cos(pi*z^2)', den: '(z-1)*(z-2)', c: '0', r: '3' } } },
+    { q: T`Evaluate \(\oint_C \dfrac{\sin\pi z^2 + \cos\pi z^2}{(z-1)(z-2)}dz\), C: \(|z| = 3\).`, src: 'May 2022 Q3B', a: T`Both poles inside. Res at 1 = \(\dfrac{\sin\pi + \cos\pi}{1-2} = 1\); at 2 = \(\dfrac{\sin 4\pi + \cos 4\pi}{1} = 1\). Integral \(= 2\pi i(2) = 4\pi i\).`, load: { id: 'm2-res', v: { num: 'sin(pi*z^2)+cos(pi*z^2)', den: '(z-1)*(z-2)', c: '0', r: '3' } } },
     { q: T`Evaluate \(\oint_C \dfrac{e^{2z}}{(z+1)^4}dz\), C: \(|z| = 2\).`, src: 'Cauchy integral formula, standard', a: T`Pole of order 4 at −1 (inside): \(\dfrac{2\pi i}{3!}\dfrac{d^3}{dz^3}e^{2z}\Big|_{-1} = \dfrac{2\pi i}{6}\cdot 8e^{-2} = \dfrac{8\pi i}{3e^2} \approx 1.1338i\).`, load: { id: 'm2-res', v: { num: 'exp(2*z)', den: '(z+1)^4', c: '0', r: '2' } } },
-    { q: T`Expand \(f(z) = \dfrac{1}{(z-1)(z-3)}\) in (i) \(|z| < 1\), (ii) \(1 < |z| < 3\), (iii) \(|z| > 3\).`, src: 'Dec 2022 Q3b regions', a: T`\(f = -\tfrac12\tfrac{1}{z-1} + \tfrac12\tfrac{1}{z-3}\). (i) \(\tfrac13 + \tfrac49 z + \tfrac{13}{27}z^2 + \cdots\) (ii) \(-\tfrac12\sum \tfrac{1}{z^{n+1}} - \tfrac16\sum\left(\tfrac z3\right)^n\) (iii) \(\tfrac{1}{z^2} + \tfrac{4}{z^3} + \tfrac{13}{z^4} + \cdots\)`, load: { id: 'm2-lau', v: { p: '0', q: '1', a: '1', b: '3' } } }
+    { q: T`Expand \(f(z) = \dfrac{1}{(z-1)(z-3)}\) in (i) \(|z| < 1\), (ii) \(1 < |z| < 3\), (iii) \(|z| > 3\).`, src: 'same 3 regions as Dec 2022 Q3b', a: T`\(f = -\tfrac12\tfrac{1}{z-1} + \tfrac12\tfrac{1}{z-3}\). (i) \(\tfrac13 + \tfrac49 z + \tfrac{13}{27}z^2 + \cdots\) (ii) \(-\tfrac12\sum \tfrac{1}{z^{n+1}} - \tfrac16\sum\left(\tfrac z3\right)^n\) (iii) \(\tfrac{1}{z^2} + \tfrac{4}{z^3} + \tfrac{13}{z^4} + \cdots\)`, load: { id: 'm2-lau', v: { p: '0', q: '1', a: '1', b: '3' } } }
   ]);
   return h;
 };

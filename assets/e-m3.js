@@ -13,6 +13,19 @@ m3.forward = function (kind, P) {
     case 'ak': seq = k => Math.pow(a, k); F = z => z.div(z.sub(a)); roc = '|z| > ' + f4(Math.abs(a)); lo = Math.abs(a);
       steps.push('\\(Z\\{a^k\\} = \\sum_{k=0}^{\\infty} a^k z^{-k} = \\sum \\left(\\dfrac{a}{z}\\right)^k = \\dfrac{1}{1 - a/z} = \\dfrac{z}{z - a}\\), valid for \\(|z| > |a|\\).');
       tex = '\\dfrac{z}{z - ' + paren(a) + '}'; break;
+    case 'ainv': if (a === 0) throw new Error('a must be non-zero');
+      seq = k => Math.pow(a, -k); F = z => z.scale(a).div(z.scale(a).sub(1)); lo = 1 / Math.abs(a); roc = '|z| > ' + f4(lo);
+      steps.push('\\(Z\\{a^{-k}\\} = \\sum_{k=0}^{\\infty} a^{-k} z^{-k} = \\sum \\left(\\dfrac{1}{az}\\right)^k = \\dfrac{1}{1 - \\frac{1}{az}} = \\dfrac{az}{az - 1}\\), valid for \\(|az| > 1\\), i.e. \\(|z| > 1/|a|\\).');
+      tex = '\\dfrac{' + f4(a) + 'z}{' + f4(a) + 'z - 1}'; break;
+    case 'aneg': if (a === 0) throw new Error('a must be non-zero');
+      two = true; seq = k => k < 0 ? Math.pow(a, k) : 0; F = z => z.div(new C(a, 0).sub(z)); lo = 0; hi = Math.abs(a); roc = '|z| < ' + f4(hi);
+      steps.push('Here f(k) = 0 for k ≥ 0 (anti-causal). \\(Z\\{a^k\\}_{k<0} = \\sum_{k=-\\infty}^{-1} a^k z^{-k} = \\sum_{m=1}^{\\infty} \\left(\\dfrac{z}{a}\\right)^m\\) (put k = −m) \\(= \\dfrac{z/a}{1 - z/a} = \\dfrac{z}{a - z}\\), valid for \\(|z| < |a|\\).');
+      tex = '\\dfrac{z}{' + f4(a) + ' - z}'; break;
+    case 'two': { const b = P.b; if (!(Math.abs(a) < Math.abs(b))) throw new Error('need |a| < |b| for the two-sided sum to converge');
+      two = true; seq = k => k >= 0 ? Math.pow(a, k) : Math.pow(b, k); F = z => z.div(z.sub(a)).add(z.div(new C(b, 0).sub(z))); lo = Math.abs(a); hi = Math.abs(b); roc = f4(lo) + ' < |z| < ' + f4(hi);
+      steps.push('Split the sum: \\(\\sum_{k=-\\infty}^{-1} b^k z^{-k} + \\sum_{k=0}^{\\infty} a^k z^{-k}\\).');
+      steps.push('Left part (k = −m): \\(\\sum_{m\\ge1}(z/b)^m = \\dfrac{z}{b - z}\\) needs \\(|z| < |b|\\). Right part: \\(\\dfrac{z}{z - a}\\) needs \\(|z| > |a|\\).');
+      tex = '\\dfrac{z}{z - ' + paren(a) + '} + \\dfrac{z}{' + f4(b) + ' - z}'; break; }
     case 'kna': {
       const N = n | 0; if (N < 1 || N > 3) throw new Error('n must be 1, 2 or 3');
       seq = k => Math.pow(k, N) * Math.pow(a, k); lo = Math.abs(a); roc = '|z| > ' + f4(lo);
@@ -59,7 +72,7 @@ m3.forward = function (kind, P) {
     default: throw new Error('unknown sequence');
   }
   // numerical check: sum the series at a test point in the ROC
-  const r = isFinite(hi) ? Math.sqrt(lo * hi) : Math.max(2 * lo, lo + 1.5, 1.5);
+  const r = isFinite(hi) ? (lo > 0 ? Math.sqrt(lo * hi) : hi / 2) : Math.max(2 * lo, lo + 1.5, 1.5);
   const zt = new C(r * Math.cos(0.7), r * Math.sin(0.7)); let S = new C(0, 0);
   const K = 600; for (let k = two ? -K : 0; k <= K; k++) { const t = zt.pow(-k).scale(seq(k)); if (!isFinite(t.re) || !isFinite(t.im)) continue; S = S.add(t); }
   const Fz = F(zt), err = S.sub(Fz).abs() / Math.max(1, Fz.abs());

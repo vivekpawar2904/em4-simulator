@@ -23,12 +23,12 @@ TABS.m3 = function () {
   h += UI.calc({
     id: 'm3-fwd', num: '3.1', title: 'Z-transform of standard sequences', chip: 'very frequent',
     intro: 'Parameters accept expressions like <code>pi/3</code>, <code>1/2</code>.',
-    fields: UI.field('Sequence f(k)', 'kind', 'ccos', { type: 'select', options: [['ccos', 'c^k cos(αk + β)'], ['csin', 'c^k sin(αk + β)'], ['ak', 'a^k'], ['kna', 'k^n a^k (n = 1, 2, 3)'], ['aabs', 'a^|k| (two-sided)'], ['binom', '(k+n)Cn · a^k'], ['csinh', 'c^k sinh αk'], ['ccosh', 'c^k cosh αk']] }) +
-      UI.field('c', 'c', '2', { show: 'kind=ccos|csin|csinh|ccosh' }) + UI.field('α', 'alpha', '3', { show: 'kind=ccos|csin|csinh|ccosh' }) + UI.field('β', 'beta', '2', { show: 'kind=ccos|csin' }) + UI.field('a', 'a', '2', { show: 'kind=ak|kna|aabs|binom' }) + UI.field('n', 'n', '1', { show: 'kind=kna|binom' }),
+    fields: UI.field('Sequence f(k)', 'kind', 'ccos', { type: 'select', options: [['ccos', 'c^k cos(αk + β)'], ['csin', 'c^k sin(αk + β)'], ['ak', 'a^k'], ['kna', 'k^n a^k (n = 1, 2, 3)'], ['aabs', 'a^|k| (two-sided)'], ['binom', '(k+n)Cn · a^k'], ['csinh', 'c^k sinh αk'], ['ccosh', 'c^k cosh αk'], ['ainv', 'a^(−k), k ≥ 0'], ['aneg', 'a^k for k < 0 only'], ['two', 'a^k (k ≥ 0), b^k (k < 0)']] }) +
+      UI.field('c', 'c', '2', { show: 'kind=ccos|csin|csinh|ccosh' }) + UI.field('α', 'alpha', '3', { show: 'kind=ccos|csin|csinh|ccosh' }) + UI.field('β', 'beta', '2', { show: 'kind=ccos|csin' }) + UI.field('a', 'a', '2', { show: 'kind=ak|kna|aabs|binom|ainv|aneg|two' }) + UI.field('b', 'b', '3', { show: 'kind=two' }) + UI.field('n', 'n', '1', { show: 'kind=kna|binom' }),
     onChange: (f, form) => UI.showIf(form),
-    examples: [{ label: '2^k cos(3k+2)', v: { kind: 'ccos', c: '2', alpha: '3', beta: '2' } }, { label: '(1/2)^|k|', v: { kind: 'aabs', a: '1/2' } }, { label: 'k² 3^k', v: { kind: 'kna', a: '3', n: '2' } }, { label: 'sin(πk/3 + π/4)', v: { kind: 'csin', c: '1', alpha: 'pi/3', beta: 'pi/4' } }],
+    examples: [{ label: '2^k cos(3k+2)', v: { kind: 'ccos', c: '2', alpha: '3', beta: '2' } }, { label: '(1/2)^|k|', v: { kind: 'aabs', a: '1/2' } }, { label: 'k² 3^k', v: { kind: 'kna', a: '3', n: '2' } }, { label: 'sin(πk/3 + π/4)', v: { kind: 'csin', c: '1', alpha: 'pi/3', beta: 'pi/4' } }, { label: 'a^k, k<0 (a = 2)', v: { kind: 'aneg', a: '2' } }, { label: 'two-sided (a=2, b=3)', v: { kind: 'two', a: '2', b: '3' } }],
     solve(f) {
-      const k = f.kind.value, P = { c: UI.num(f.c.value), alpha: UI.num(f.alpha.value), beta: UI.num(f.beta.value), a: UI.num(f.a.value), n: parseInt(f.n.value, 10) };
+      const k = f.kind.value, P = { c: UI.num(f.c.value), alpha: UI.num(f.alpha.value), beta: UI.num(f.beta.value), a: UI.num(f.a.value), b: f.kind.value === 'two' ? UI.num(f.b.value) : 0, n: parseInt(f.n.value, 10) };
       const r = E.m3.forward(k, P);
       return { answer: '\\(F(z) = ' + r.tex + '\\), ROC \\(' + r.roc + '\\)', steps: r.steps };
     }

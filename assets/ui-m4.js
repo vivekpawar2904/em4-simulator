@@ -37,13 +37,24 @@ TABS.m4 = function () {
   });
   h += UI.calc({
     id: 'm4-nor', num: '4.2', title: 'Normal distribution: probabilities, expected numbers, find μ and σ', chip: '6 marks every year',
-    fields: UI.field('Task', 'task', 'prob', { type: 'select', options: [['prob', 'probability / expected number'], ['inv', 'find μ, σ from two percentages']] }) +
-      UI.field('mean μ', 'mu', '68', { show: 'task=prob' }) + UI.field('s.d. σ', 'sd', '4', { show: 'task=prob' }) + UI.field('N (optional)', 'N', '500', { show: 'task=prob' }) +
+    fields: UI.field('Task', 'task', 'prob', { type: 'select', options: [['prob', 'probability / expected number'], ['inv', 'find μ, σ from two percentages'], ['cut', 'find the cut-off value (top / bottom group)']] }) +
+      UI.field('mean μ', 'mu', '68', { show: 'task=prob|cut' }) + UI.field('s.d. σ', 'sd', '4', { show: 'task=prob|cut' }) + UI.field('N (optional)', 'N', '500', { show: 'task=prob|cut' }) +
+      UI.field('Group', 'side', 'top', { type: 'select', options: [['top', 'top group (above the cut-off)'], ['bottom', 'bottom group (below the cut-off)']], show: 'task=cut' }) + UI.field('Size of group (a count if N is given, else %)', 'gs', '500', { show: 'task=cut' }) +
       UI.field('Event', 'type', 'gt', { type: 'select', options: [['gt', 'X > a'], ['lt', 'X < a'], ['between', 'a < X < b']], show: 'task=prob' }) + UI.field('a', 'a', '72', { show: 'task=prob' }) + UI.field('b', 'b', '', { show: 'task=prob' }) +
       UI.field('value A', 'A', '35', { show: 'task=inv' }) + UI.field('% below A', 'pA', '30', { show: 'task=inv' }) + UI.field('value B', 'B', '60', { show: 'task=inv' }) + UI.field('% above B', 'pB', '10', { show: 'task=inv' }),
     onChange: (f, form) => UI.showIf(form),
-    examples: [{ label: 'heights >72 (N=500)', v: { task: 'prob', mu: '68', sd: '4', N: '500', type: 'gt', a: '72' } }, { label: 'heights 65–71', v: { task: 'prob', mu: '68', sd: '4', N: '500', type: 'between', a: '65', b: '71' } }, { label: '30% < 35, 10% > 60 (May 2024)', v: { task: 'inv', A: '35', pA: '30', B: '60', pB: '10' } }],
+    examples: [{ label: 'heights >72 (N=500)', v: { task: 'prob', mu: '68', sd: '4', N: '500', type: 'gt', a: '72' } }, { label: 'heights 65–71', v: { task: 'prob', mu: '68', sd: '4', N: '500', type: 'between', a: '65', b: '71' } }, { label: '30% < 35, 10% > 60 (May 2024)', v: { task: 'inv', A: '35', pA: '30', B: '60', pB: '10' } }, { label: 'richest 500 of 10,000 (May 2023)', v: { task: 'cut', mu: '520', sd: '60', N: '10000', side: 'top', gs: '500' } }],
     solve(f) {
+      if (f.task.value === 'cut') {
+        const mu = UI.num(f.mu.value), sd = UI.num(f.sd.value), N = f.N.value.trim() ? UI.num(f.N.value) : 0, g = UI.num(f.gs.value), p = N ? g / N : g / 100, top = f.side.value === 'top';
+        if (!(p > 0 && p < 1)) throw new Error('the group must be between 0 and 100% of the total');
+        const z = m4.invPhi(top ? 1 - p : p), x = mu + z * sd;
+        return { answer: 'Cut-off value x ≈ ' + f4(x), steps: [
+          'Proportion in the ' + (top ? 'top' : 'bottom') + ' group: \\(p = ' + (N ? f4(g) + '/' + f4(N) + ' = ' : '') + f4(p) + '\\).',
+          'We need \\(P(X ' + (top ? '>' : '<') + ' x) = ' + f4(p) + '\\), i.e. ' + (top ? 'area between 0 and z is \\(0.5 - ' + f4(p) + ' = ' + f4(0.5 - p) + '\\)' : 'area between z and 0 is \\(0.5 - ' + f4(p) + ' = ' + f4(0.5 - p) + '\\) on the left') + '. From the normal table \\(z = ' + f4(z) + '\\).',
+          '\\(z = \\dfrac{x - \\mu}{\\sigma}\\Rightarrow x = \\mu + z\\sigma = ' + f4(mu) + (z < 0 ? ' - ' : ' + ') + f4(Math.abs(z)) + '\\times ' + f4(sd) + ' = ' + f4(x) + '\\).',
+          top ? 'So the lowest value in the top group is about ' + f4(x) + '.' : 'So the highest value in the bottom group is about ' + f4(x) + '.'] };
+      }
       if (f.task.value === 'inv') { const r = m4.normalFromPercent(UI.num(f.A.value), UI.num(f.pA.value) / 100, UI.num(f.B.value), UI.num(f.pB.value) / 100); return { answer: 'μ = ' + f4(r.mu) + ', σ = ' + f4(r.sd), steps: r.steps }; }
       const N = f.N.value.trim() ? UI.num(f.N.value) : 0;
       const r = m4.normal(UI.num(f.mu.value), UI.num(f.sd.value), N, f.type.value, UI.num(f.a.value), f.type.value === 'between' ? UI.num(f.b.value) : 0);
@@ -108,7 +119,7 @@ TABS.m4 = function () {
   h += '<article class="card" id="m4-tab"><h2><span class="num">4.6</span>Statistical tables (computed, match printed tables to 3–4 d.p.)</h2>' + tab + '</article>';
   h += UI.practice('M4', [
     { q: T`X is Poisson with \(P(X = 1) = 2P(X = 2)\). Find the mean and variance.`, src: 'Dec 2024 Q1d', a: T`\(m e^{-m} = 2\cdot\dfrac{m^2e^{-m}}{2}\) ⇒ m = 1. Mean = variance = 1.`, load: { id: 'm4-poi', v: { task: 'solve', a: '1', k: '2', b: '2' } } },
-    { q: T`Heights of 500 students are normal with mean 68 in and s.d. 4 in. How many are (i) above 72, (ii) below 62, (iii) between 65 and 71?`, src: 'May 2022, Dec 2022', a: T`(i) z = 1: 0.5 − 0.3413 = 0.1587 → ≈ 79. (ii) z = −1.5: 0.5 − 0.4332 = 0.0668 → ≈ 33. (iii) z = ±0.75: 2(0.2734) = 0.5468 → ≈ 273.`, load: { id: 'm4-nor', v: { task: 'prob', mu: '68', sd: '4', N: '500', type: 'between', a: '65', b: '71' } } },
+    { q: T`Heights of 500 students are normal with mean 68 in and s.d. 4 in. How many are (i) above 72, (ii) below 62, (iii) between 65 and 71?`, src: 'May 2022, Dec 2022, Dec 2025', a: T`(i) z = 1: 0.5 − 0.3413 = 0.1587 → ≈ 79. (ii) z = −1.5: 0.5 − 0.4332 = 0.0668 → ≈ 33. (iii) z = ±0.75: 2(0.2734) = 0.5468 → ≈ 273.`, load: { id: 'm4-nor', v: { task: 'prob', mu: '68', sd: '4', N: '500', type: 'between', a: '65', b: '71' } } },
     { q: T`X is normal with mean 10 and s.d. 4. Find (i) \(P(5 < X < 18)\), (ii) \(P(X < 12)\).`, src: 'Dec 2024 Q5b', a: T`(i) z = −1.25 and 2: 0.3944 + 0.4772 = 0.8716. (ii) z = 0.5: 0.5 + 0.1915 = 0.6915.`, load: { id: 'm4-nor', v: { task: 'prob', mu: '10', sd: '4', N: '', type: 'between', a: '5', b: '18' } } },
     { q: T`Breaking strengths of 10 wires: 578, 572, 570, 568, 572, 570, 570, 572, 596, 584 kg. Can the mean strength be 577 kg?`, src: 'May 2023 Q1d', a: T`\(\bar x = 575.2\), S = 8.70, t = −0.654; \(|t| < t_{0.05}(9) = 2.262\) → accept \(H_0\): mean can be 577 kg.`, load: { id: 'm4-t', v: { mode: 'one', d1: '578 572 570 568 572 570 570 572 596 584', mu: '577', tail: 'two', alpha: '0.05' } } },
     { q: T`Changes in BP of 12 patients: 5, 2, 8, −1, 3, 0, 6, −2, 1, 5, 0, 4. Does the drug increase BP?`, src: 'Dec 2022 Q1d, Dec 2024 Q4b', a: T`\(\bar d = 2.583\), S = 3.088, t = 2.898 &gt; \(t_{0.05}(11)\) one-tailed = 1.796 → reject \(H_0\): the drug increases BP.`, load: { id: 'm4-t', v: { mode: 'paired', d1: '5 2 8 -1 3 0 6 -2 1 5 0 4', tail: 'right', alpha: '0.05' } } },

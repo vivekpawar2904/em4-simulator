@@ -52,9 +52,10 @@ UI.bind = function (root) {
     form.querySelectorAll('[data-ex]').forEach(b => b.addEventListener('click', () => { UI.setValues(id, o.examples[+b.dataset.ex].v); UI.runCalc(id); }));
     if (o.onChange) { form.addEventListener('change', () => o.onChange(form.elements, form)); form.addEventListener('input', ev => { if (ev.target.tagName !== 'SELECT') o.onChange(form.elements, form, ev); }); o.onChange(form.elements, form); }
   });
+  root.querySelectorAll('[data-go]').forEach(gb => gb.addEventListener('click', () => { const c = document.getElementById(gb.dataset.go); if (!c) return; const t = c.closest('.tab'); if (t && !t.classList.contains('active')) { const b = document.querySelector('.tab-btn[data-tab="' + t.id.replace('tab-', '') + '"]'); if (b) b.click(); } c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
   root.querySelectorAll('.prac').forEach(p => {
     const sb = p.querySelector('[data-show]'); if (sb) sb.addEventListener('click', () => { p.classList.toggle('open'); sb.textContent = p.classList.contains('open') ? 'Hide answer' : 'Show answer'; });
-    const lb = p.querySelector('[data-load]'); if (lb) lb.addEventListener('click', () => { const d = JSON.parse(lb.dataset.load); UI.setValues(d.id, d.v); UI.runCalc(d.id); document.getElementById(d.id).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    p.querySelectorAll('[data-load]').forEach(lb => lb.addEventListener('click', () => { const d = JSON.parse(lb.dataset.load); UI.setValues(d.id, d.v); UI.runCalc(d.id); document.getElementById(d.id).scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
   });
 };
 /* toggle visibility of fields with data-show="name=value|value2" */
