@@ -49,6 +49,7 @@ function conceptHTML(k, c, i, print) {
     '<div class="fy-idea"><span class="fy-k">The idea in one line</span>' + t.idea + '</div>' +
     '<div class="fy-grid"><div class="fy-box fy-feyn"><span class="fy-k">Explain it like I\'m 12</span>' + t.feyn + '</div>' +
     '<div class="fy-box fy-ex"><span class="fy-k">Real-life example</span>' + t.ex + (c.industry ? '<div class="mini fy-ind"><b>Used in industry:</b> ' + c.industry + '</div>' : '') + '</div></div>' +
+    (print || !(window.VIZ && VIZ.specs[k + '.' + c.key]) ? '' : '<div class="fy-viz" id="viz-' + k + '-' + c.key + '" data-viz="' + k + '.' + c.key + '"></div>') +
     '<div class="fy-grid"><div class="fy-box fy-rec"><span class="fy-k">How to solve it</span><ol>' + t.recipe.map(r => '<li>' + r + '</li>').join('') + '</ol></div>' +
     '<div class="fy-box fy-trap"><span class="fy-k">Exam trap</span>' + t.trap + (print ? '' : '<div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-go="' + esc(c.calc) + '">Open the calculator</button></div>') + '</div></div>' +
     '<h3 class="fy-h3">Every PYQ on this concept (' + c.qs.length + ')</h3>';
@@ -63,7 +64,7 @@ CH.render = function (opt) {
     '<div class="fy-steps"><div><b>1</b>The idea in one line</div><div><b>2</b>Explain it like I\'m 12</div><div><b>3</b>A real-life example</div><div><b>4</b>How to solve it (recipe)</div></div>' +
     '<p>After that come <b>all ' + st.qs + ' past-paper questions</b> (MU IT Sem-IV, May 2022 – Dec 2025) on those <b>' + st.concepts + ' concepts</b>. Each one has what it is really asking, the boxed answer and the full step-by-step solution. Every answer comes from the site\'s calculators and was double-checked independently (sympy / scipy). Questions with a problem in the printed paper are flagged.</p>' +
     (print ? '<p class="mini">Online version with calculators: vivekpawar2904.github.io/em4-simulator/#cheat</p>' : '<div class="row"><a class="btn fill" href="' + CH.PDF + '" download>⬇ Download the PDF</a> <a class="btn" href="cheatsheet.html" target="_blank" rel="noopener">Print view</a></div>') +
-    '<div class="fy-toc">' + Object.keys(MODS).map(k => '<div class="fy-tocm fy-' + k + '"><b>M' + k.slice(1) + ' · ' + MODS[k] + '</b>' + PY.mods[k].concepts.filter(c => c.qs.length).map(c => '<a href="#fy-' + k + '-' + c.key + '">' + esc(c.title) + ' <span class="mini">(' + c.qs.length + ')</span></a>').join('') + '</div>').join('') + '</div></article>';
+    '<div class="fy-toc">' + Object.keys(MODS).map(k => '<div class="fy-tocm fy-' + k + '"><b>M' + k.slice(1) + ' · ' + MODS[k] + '</b>' + PY.mods[k].concepts.filter(c => c.qs.length).map(c => '<a href="#fy-' + k + '-' + c.key + '">' + esc(c.title) + ' <span class="mini">(' + c.qs.length + ')</span></a>').join('') + '</div>').join('') + '</div>' + (print || !window.VIZ ? '' : '<div class="fy-vizlist" id="fy-visuals"><b>Visuals (' + Object.keys(VIZ.specs).length + '): see each concept move</b>' + Object.keys(MODS).map(k => '<div><span class="chip pap fy-' + k + '">M' + k.slice(1) + '</span> ' + PY.mods[k].concepts.filter(c => c.qs.length && VIZ.specs[k + "." + c.key]).map(c => '<a href="#viz-' + k + '-' + c.key + '">' + esc(VIZ.specs[k + "." + c.key].title) + '</a>').join(' · ') + '</div>').join('') + '</div>') + '</article>';
   Object.keys(MODS).forEach(k => {
     const m = PY.mods[k];
     h += '<div class="fy-band fy-' + k + '" id="fy-' + k + '"><span>Module ' + k.slice(1) + '</span>' + esc(MODS[k]) + ' <small>' + PY.total(k) + ' PYQs</small></div>';
@@ -75,6 +76,7 @@ CH.render = function (opt) {
 };
 /* lazily fill a solution when its <details> is opened (keeps the tab fast) */
 CH.bind = function (root) {
+  if (window.VIZ) VIZ.mount(root);
   root.querySelectorAll('details.fy-sol').forEach(d => d.addEventListener('toggle', () => {
     const b = d.querySelector('.fy-solbody'); if (!d.open || b.dataset.done) return;
     const [k, key, qi] = b.dataset.q.split('|'); const c = PY.mods[k].concepts.find(x => x.key === key);
