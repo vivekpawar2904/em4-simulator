@@ -52,7 +52,21 @@ UI.bind = function (root) {
     form.querySelectorAll('[data-ex]').forEach(b => b.addEventListener('click', () => { UI.setValues(id, o.examples[+b.dataset.ex].v); UI.runCalc(id); }));
     if (o.onChange) { form.addEventListener('change', () => o.onChange(form.elements, form)); form.addEventListener('input', ev => { if (ev.target.tagName !== 'SELECT') o.onChange(form.elements, form, ev); }); o.onChange(form.elements, form); }
   });
-  root.querySelectorAll('[data-go]').forEach(gb => gb.addEventListener('click', () => { const c = document.getElementById(gb.dataset.go); if (!c) return; const t = c.closest('.tab'); if (t && !t.classList.contains('active')) { const b = document.querySelector('.tab-btn[data-tab="' + t.id.replace('tab-', '') + '"]'); if (b) b.click(); } c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+  root.querySelectorAll('[data-go]').forEach(gb => gb.addEventListener('click', () => {
+    const id = gb.dataset.go, c = document.getElementById(id); if (!c) return;
+    const t = c.closest('.tab');
+    if (t && !t.classList.contains('active')) {
+      const tab = t.id.replace('tab-', '');
+      const b = document.querySelector(id === 'fy-visuals' ? '.tab-btn[data-scroll="fy-visuals"]' : '.tab-btn[data-tab="' + tab + '"]:not([data-scroll])') || document.querySelector('.tab-btn[data-tab="' + tab + '"]');
+      if (b) b.click();
+    }
+    history.replaceState(null, '', '#' + id);
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      const vizOn = id === 'fy-visuals';
+      b.classList.toggle('active', b.dataset.scroll ? vizOn : (t && b.dataset.tab === t.id.replace('tab-', '') && !vizOn));
+    });
+    setTimeout(() => c.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+  }));
   root.querySelectorAll('.prac').forEach(p => {
     const sb = p.querySelector('[data-show]'); if (sb) sb.addEventListener('click', () => { p.classList.toggle('open'); sb.textContent = p.classList.contains('open') ? 'Hide answer' : 'Show answer'; });
     p.querySelectorAll('[data-load]').forEach(lb => lb.addEventListener('click', () => { const d = JSON.parse(lb.dataset.load); UI.setValues(d.id, d.v); UI.runCalc(d.id); const c = document.getElementById(d.id), t = c.closest('.tab'); if (t && !t.classList.contains('active')) { const b = document.querySelector('.tab-btn[data-tab="' + t.id.replace('tab-', '') + '"]'); if (b) b.click(); } c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));

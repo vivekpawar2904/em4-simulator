@@ -30,7 +30,7 @@ V.mount = function (root) {
     const sp = V.specs[el.dataset.viz]; if (!sp) return; el.dataset.ready = 1;
     const T = V.types[sp.type]; const W = sp.W || 340, H = sp.H || 250;
     const ctl = (sp.ctl || []).map(c => c.opts
-      ? `<label class="vz-c"><span>${c.label}</span><select data-k="${c.k}">${c.opts.map(o => `<option value="${o[0]}">${esc(o[1])}</option>`).join('')}</select></label>`
+      ? `<label class="vz-c"><span>${c.label}</span><select data-k="${c.k}">${c.opts.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select></label>`
       : `<label class="vz-c"><span>${c.label} <b data-o="${c.k}"></b></span><input type="range" data-k="${c.k}" min="${c.min}" max="${c.max}" step="${c.step}"></label>`).join('');
     el.innerHTML = `<div class="vz-h"><span class="fy-k">See it visually</span><span class="chip vz-tag">${sp.drag ? 'interactive · drag' : (sp.ctl && sp.ctl.length ? 'interactive' : 'infographic')}</span></div>` +
       `<svg class="vz-svg${sp.drag ? ' vz-drag' : ''}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sp.title)}"><title>${esc(sp.title)}</title><g class="vz-g"></g></svg>` +
@@ -38,7 +38,7 @@ V.mount = function (root) {
     const svg = el.querySelector('svg'), g = el.querySelector('.vz-g'), rd = el.querySelector('.vz-read');
     let s;
     const draw = () => { const r = T.draw(s, sp, W, H); g.innerHTML = r.svg; rd.innerHTML = r.read || ''; el.querySelectorAll('[data-o]').forEach(o => { o.textContent = s[o.dataset.o]; }); };
-    const reset = () => { s = Object.assign({}, sp.init || {}); (sp.ctl || []).forEach(c => { const i = el.querySelector(`[data-k="${c.k}"]`); if (s[c.k] == null) s[c.k] = c.v; i.value = s[c.k]; }); if (T.init) T.init(s, sp); draw(); };
+    const reset = () => { s = Object.assign({}, sp.init || {}); (sp.ctl || []).forEach(c => { const i = el.querySelector(`[data-k="${c.k}"]`); if (s[c.k] == null) s[c.k] = c.v != null ? c.v : (c.opts ? c.opts[0][0] : c.min); i.value = s[c.k]; }); if (T.init) T.init(s, sp); draw(); };
     el.querySelectorAll('[data-k]').forEach(i => i.addEventListener('input', () => { s[i.dataset.k] = i.tagName === 'SELECT' ? i.value : +i.value; if (T.onCtl) T.onCtl(s, sp, i.dataset.k); draw(); }));
     el.querySelector('.vz-reset').addEventListener('click', reset);
     if (sp.drag) {

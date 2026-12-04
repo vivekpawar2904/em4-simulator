@@ -86,6 +86,6 @@ CH.bind = function (root) {
 };
 CH.guideCard = function () {
   const st = CH.stats();
-  return '<article class="card fy-guide" id="fy-guide"><h2><span class="num">★</span>New: Feynman cheat sheet</h2><p>Every concept that was asked in the past papers, explained like you\'re 12 with a real-life example and a solving recipe, plus <b>all ' + st.qs + ' PYQs solved step by step</b> with boxed answers (' + st.concepts + ' concepts, all 6 modules).</p><div class="row"><button type="button" class="btn fill" data-go="fy-top">Open the cheat sheet</button> <a class="btn" href="' + CH.PDF + '" download>⬇ PDF</a></div></article>';
+  return '<article class="card fy-guide" id="fy-guide"><h2><span class="num">★</span>New: Feynman cheat sheet</h2><p>Every concept that was asked in the past papers, explained like you\'re 12 with a real-life example and a solving recipe, plus <b>all ' + st.qs + ' PYQs solved step by step</b> with boxed answers (' + st.concepts + ' concepts, all 6 modules). Each concept also has an interactive visual.</p><div class="row"><button type="button" class="btn fill" data-go="fy-visuals">🎬 See the visuals (26)</button> <button type="button" class="btn" data-go="fy-top">Open the cheat sheet</button> <a class="btn" href="' + CH.PDF + '" download>⬇ PDF</a></div></article>';
 };
 })();
